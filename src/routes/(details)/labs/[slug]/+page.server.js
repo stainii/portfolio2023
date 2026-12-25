@@ -10,8 +10,8 @@ export async function load({params}) {
 	}
 
 	let contentService = new ContentService();
-	let metadata = contentService.findMetadata(params['slug']);
-	let contents = contentService.findContents(params['slug'])
+	let metadata = await contentService.findMetadata(params['slug']);
+	let contents = await contentService.findContents(metadata);
 	if (!metadata || !contents) {
 		throw error(404, {
 			message: 'Not found'

@@ -4,7 +4,7 @@ import { ContentService } from '../utils/ContentService.js';
 export async function load() {
 
 	return {
-		contents: new ContentService().load()
+		contents: await new ContentService().load()
 	};
 
 }

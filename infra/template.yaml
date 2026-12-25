@@ -1,0 +1,19 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Portfolio
+
+Resources:
+  PortfolioDataBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+  
+  PortfolioConfigBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+  
+Outputs:
+  PortfolioDataBucketName:
+    Description: Name of the portfolio data bucket
+    Value: !Ref PortfolioDataBucket
+  PortfolioConfigBucketName:
+    Description: Name of the portfolio config bucket
+    Value: !Ref PortfolioConfigBucket
