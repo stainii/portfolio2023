@@ -1,9 +1,9 @@
 <script>
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 </script>
 
 <div class="fakeScreen">
-	<p class="line1">{$page.status}: {$page.error.message}<span class="cursor1">_</span></p>
+	<p class="line1">{page.status}: {page.error.message}<span class="cursor1">_</span></p>
 	<p class="line2">Something went wrong.<span class="cursor2">_</span></p>
 	<p class="line3">This attempt has been logged,</p>
 	<p class="line4">in order to be investigated.</p>

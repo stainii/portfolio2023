@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { CONFIG_BUCKET_NAME } from '$app/env/private';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { parse } from 'yaml';
 
@@ -9,7 +9,7 @@ export class ContentService {
 	async load() {
 		const response = await client.send(
 			new GetObjectCommand({
-				Bucket: env.CONFIG_BUCKET_NAME,
+				Bucket: CONFIG_BUCKET_NAME,
 				Key: "index.yaml"
 			})
 		);
@@ -30,7 +30,7 @@ export class ContentService {
 
 		const response = await client.send(
 			new GetObjectCommand({
-				Bucket: env.CONFIG_BUCKET_NAME,
+				Bucket: CONFIG_BUCKET_NAME,
 				Key: metadata.file
 			})
 		);
