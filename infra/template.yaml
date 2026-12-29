@@ -10,6 +10,53 @@ Resources:
     Type: AWS::S3::Bucket
     DeletionPolicy: Retain
   
+  PortfolioFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: ReadPortfolioConfig
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${PortfolioConfigBucket.Arn}/*"
+
+  PortfolioFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs26.x
+      Handler: index.handler
+      Role: !GetAtt PortfolioFunctionRole.Arn
+      Timeout: 10
+      MemorySize: 256
+      Environment:
+        Variables:
+          CONFIG_BUCKET_NAME: !Ref PortfolioConfigBucket
+      Code:
+        ZipFile: |
+          const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
+
+          const client = new S3Client({});
+
+          exports.handler = async () => {
+            const response = await client.send(new GetObjectCommand({
+              Bucket: process.env.CONFIG_BUCKET_NAME,
+              Key: 'index.yaml'
+            }));
+            const text = await response.Body.transformToString();
+            return { length: text.length };
+          };
+
 Outputs:
   PortfolioDataBucketName:
     Description: Name of the portfolio data bucket
