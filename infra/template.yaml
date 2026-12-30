@@ -2,6 +2,11 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: Portfolio
 
+Parameters:
+  CertificateArn:
+    Type: String
+    Description: ARN of the certificate in us-east-1, the output of certificate.yaml
+
 Resources:
   PortfolioDataBucket:
     Type: AWS::S3::Bucket
@@ -28,6 +33,10 @@ Resources:
               Resource: !Sub "${PortfolioConfigBucket.Arn}/*"
       Timeout: 10
       MemorySize: 1024
+      # AWS Lambda Web Adapter: turns the Lambda event into an HTTP request for the
+      # SvelteKit server, and the HTTP response back into JSON. Unpacked in /opt.
+      # 753240598075 is the account of the makers, 30 is the version of the layer.
+      # https://github.com/awslabs/aws-lambda-web-adapter
       Layers:
         - !Sub arn:aws:lambda:${AWS::Region}:753240598075:layer:LambdaAdapterLayerArm64:30
       Environment:
@@ -40,6 +49,121 @@ Resources:
         AuthType: AWS_IAM
       CodeUri: ../lambda
 
+  # Signs the requests from CloudFront to the Lambda and to the data bucket
+  PortfolioFunctionAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-function"
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  PortfolioDataBucketAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-data-bucket"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Keeps every page for one day. The query strings are the ones SvelteKit uses for page data.
+  PortfolioPageCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub "${AWS::StackName}-pages"
+        MinTTL: 86400
+        DefaultTTL: 86400
+        MaxTTL: 31536000
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingBrotli: true
+          EnableAcceptEncodingGzip: true
+          CookiesConfig:
+            CookieBehavior: none
+          HeadersConfig:
+            HeaderBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: whitelist
+            QueryStrings:
+              - x-sveltekit-invalidated
+              - x-sveltekit-trailing-slash
+
+  PortfolioDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Portfolio
+        Aliases:
+          - portfolio.stijnhooft.be
+        ViewerCertificate:
+          AcmCertificateArn: !Ref CertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: function
+            DomainName: !Select [2, !Split ["/", !GetAtt PortfolioFunctionUrl.FunctionUrl]]
+            OriginAccessControlId: !GetAtt PortfolioFunctionAccessControl.Id
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols:
+                - TLSv1.2
+          - Id: data-bucket
+            DomainName: !GetAtt PortfolioDataBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt PortfolioDataBucketAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: function
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: !Ref PortfolioPageCachePolicy
+          Compress: true
+        CacheBehaviors:
+          - PathPattern: /resources/*
+            TargetOriginId: data-bucket
+            ViewerProtocolPolicy: redirect-to-https
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # CachingOptimized
+            Compress: true
+
+  # Only this distribution may call the Lambda and read the data bucket
+  PortfolioFunctionUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref PortfolioFunction
+      Principal: cloudfront.amazonaws.com
+      Action: lambda:InvokeFunctionUrl
+      FunctionUrlAuthType: AWS_IAM
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${PortfolioDistribution}"
+
+  PortfolioFunctionInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref PortfolioFunction
+      Principal: cloudfront.amazonaws.com
+      Action: lambda:InvokeFunction
+      InvokedViaFunctionUrl: true
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${PortfolioDistribution}"
+
+  PortfolioDataBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref PortfolioDataBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${PortfolioDataBucket.Arn}/resources/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${PortfolioDistribution}"
+
 Outputs:
   PortfolioDataBucketName:
     Description: Name of the portfolio data bucket
@@ -50,3 +174,6 @@ Outputs:
   PortfolioFunctionUrl:
     Description: URL of the Lambda, only for signed requests
     Value: !GetAtt PortfolioFunctionUrl.FunctionUrl
+  PortfolioAddress:
+    Description: Public address of the portfolio
+    Value: !Sub "https://${PortfolioDistribution.DomainName}"

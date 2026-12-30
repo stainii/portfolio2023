@@ -8,3 +8,4 @@ region = "eu-west-1"
 capabilities = "CAPABILITY_IAM"
 resolve_s3 = true
 confirm_changeset = true
+parameter_overrides = "CertificateArn=arn:aws:acm:us-east-1:070279951866:certificate/2682277f-54f0-4885-b47d-964925ad3dd7"
