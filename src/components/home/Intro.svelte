@@ -1,10 +1,11 @@
 <script>
 	import arrow from '../../resources/arrow.svg';
-	export let loaded = false;
+	
+	let { loaded = false } = $props();
 </script>
 
 
-<div class='intro' class:loaded={loaded}>
+<div class={['intro', { loaded }]}>
 	<div class='text-container'>
 		<span class='code'>&lt;hi&gt;</span><span class='greeting'>I'm Stijn</span><span class='code'>&lt;/hi&gt;</span>
 		<p class='sub'>

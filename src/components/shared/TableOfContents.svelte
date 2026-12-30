@@ -2,20 +2,20 @@
 	import { onMount } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
 
-	export let contentsNode;
+	let { contentsNode } = $props();
 
-	let uniqueId = (Math.random() + 1).toString(36).substring(7);
-	let nodes = [];
-	let scrollY = 0;
-	let innerHeight = 0;
+	const uniqueId = (Math.random() + 1).toString(36).substring(7);
+	let nodes = $state.raw([]);
+	let scrollY = $state(0);
+	let innerHeight = $state(0);
 	let componentActive = true;
 
-	$: treshold = innerHeight * 0.30;
-	$: middleOfScreen = scrollY + treshold;
-	$: nodeInScrollView = nodes.filter(node => node.position <= middleOfScreen)
-		.reduce((n1, n2) => n1 && n1.position >= n2.position ? n1 : n2, undefined);
-	$: nextNode = nodes[nodes.indexOf(nodeInScrollView) + 1];
-	$: distanceToNextNodeInPercentage = !nodeInScrollView || !nextNode ? 0 : Math.max(100 - ((nextNode.position - middleOfScreen) / (nextNode.position - nodeInScrollView.position) * 100), 0);
+	const treshold = $derived(innerHeight * 0.30);
+	const middleOfScreen = $derived(scrollY + treshold);
+	const nodeInScrollView = $derived(nodes.filter(node => node.position <= middleOfScreen)
+		.reduce((n1, n2) => n1 && n1.position >= n2.position ? n1 : n2, undefined));
+	const nextNode = $derived(nodes[nodes.indexOf(nodeInScrollView) + 1]);
+	const distanceToNextNodeInPercentage = $derived(!nodeInScrollView || !nextNode ? 0 : Math.max(100 - ((nextNode.position - middleOfScreen) / (nextNode.position - nodeInScrollView.position) * 100), 0));
 
 	const shouldFocusMainNode = (node) => nodeInScrollView === node && distanceToNextNodeInPercentage < 33;
 	const shouldFocusFirstSubNode = (node) => nodeInScrollView === node && distanceToNextNodeInPercentage >= 33 && distanceToNextNodeInPercentage < 66;
@@ -77,32 +77,35 @@
 	});
 </script>
 
-<svelte:window bind:scrollY bind:innerHeight on:resize={recalculateTableOfContentsNodes}
-							 on:scroll={onScroll} />
+<svelte:window bind:scrollY bind:innerHeight onresize={recalculateTableOfContentsNodes}
+							 onscroll={onScroll} />
 
 {#if nodes.length > 0}
 	<div class='toc' id={uniqueId}>
 		{#each nodes as node, i}
-			<div class='main node'
-					 class:focus={shouldFocusMainNode(node)}
-					 class:before-focus={shouldFocusFirstSubNode(node)}
-					 class:main-node-or-its-sub-nodes-in-focus={node === nodeInScrollView}
-					 on:click={() => scrollPageTo(node.position)}
-					 on:keydown={() => scrollPageTo(node.position)}>
+			<div class={['main node', {
+					focus: shouldFocusMainNode(node),
+					'before-focus': shouldFocusFirstSubNode(node),
+					'main-node-or-its-sub-nodes-in-focus': node === nodeInScrollView
+				}]}
+					 onclick={() => scrollPageTo(node.position)}
+					 onkeydown={() => scrollPageTo(node.position)}>
 				{node.name}
 			</div>
 			{#if i < nodes.length - 1}
-				<div class='sub node'
-						 class:focus={shouldFocusFirstSubNode(node)}
-						 class:before-focus={shouldFocusSecondSubNode(node)}
-						 on:click={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.33)}
-						 on:keydown={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.33)}>
+				<div class={['sub node', {
+						focus: shouldFocusFirstSubNode(node),
+						'before-focus': shouldFocusSecondSubNode(node)
+					}]}
+						 onclick={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.33)}
+						 onkeydown={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.33)}>
 				</div>
-				<div class='sub node'
-						 class:focus={shouldFocusSecondSubNode(node)}
-						 class:before-focus={shouldFocusMainNode(nodes[i+1])}
-						 on:click={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.66)}
-						 on:keydown={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.66)}>
+				<div class={['sub node', {
+						focus: shouldFocusSecondSubNode(node),
+						'before-focus': shouldFocusMainNode(nodes[i+1])
+					}]}
+						 onclick={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.66)}
+						 onkeydown={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.66)}>
 				</div>
 			{/if}
 		{/each}

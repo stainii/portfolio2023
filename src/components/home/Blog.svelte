@@ -1,7 +1,7 @@
 <script>
 	import Summary from './Summary.svelte';
 
-	export let blogposts;
+	let { blogposts } = $props();
 </script>
 <a id='blog'><h1>Blogposts</h1></a>
 {#each blogposts as blogpost, i}

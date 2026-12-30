@@ -1,7 +1,7 @@
 <script>
 	import Summary from './Summary.svelte';
 
-	export let studies;
+	let { studies } = $props();
 </script>
 <h1>Studies and trainings</h1>
 {#each studies as study}
