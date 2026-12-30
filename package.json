@@ -14,6 +14,7 @@
 		"build:lambda": "bash infra/build-lambda.sh",
 		"deploy:code": "bash infra/deploy-code.sh",
 		"upload:content": "bash infra/upload-content.sh",
+		"download:content": "bash infra/download-content.sh",
 		"preview": "npm run local:up && set -a && . ./local.env && vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json --watch",

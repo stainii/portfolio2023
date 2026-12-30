@@ -21,8 +21,8 @@ config_bucket=$(output PortfolioConfigBucketName)
 data_bucket=$(output PortfolioDataBucketName)
 
 sync_all() {
-  aws s3 sync "$content/markdown" "s3://$config_bucket" --delete --exclude "*.DS_Store" "$@"
-  aws s3 sync "$content/resources" "s3://$data_bucket/resources" --delete --exclude "*.DS_Store" "$@"
+  aws s3 sync "$content/markdown" "s3://$config_bucket" --delete --exclude "*.DS_Store" "$@" &&
+    aws s3 sync "$content/resources" "s3://$data_bucket/resources" --delete --exclude "*.DS_Store" "$@"
 }
 
 changes=$(sync_all --dryrun)

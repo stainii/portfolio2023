@@ -2,7 +2,7 @@
 
 The source code of [portfolio.stijnhooft.be](https://portfolio.stijnhooft.be).
 
-The site is built with SvelteKit. It has no database: all texts are Markdown files in S3. It runs on AWS, with Lambda and CloudFront.
+The site is built with SvelteKit. It has no database: all texts are Markdown files in S3. It runs on AWS, with Lambda and CloudFront. On your own computer it runs without AWS: two Docker containers replace the S3 buckets.
 
 - [How the site works](#how-the-site-works)
 - [Run the site locally](#run-the-site-locally)
@@ -27,14 +27,21 @@ An unknown slug gives a 404.
 | `src/routes` | The pages: home, `/blog`, `/labs` and `/projects` |
 | `src/components` | The Svelte components of the home page and the detail pages |
 | `src/utils` | `ContentService`, the Markdown parser and the carousel |
-| `infra` | The AWS templates and the deploy scripts |
+| `infra` | The AWS templates, and the scripts for code and content |
 | `docs/architecture` | The diagrams in this README, and their source |
 
 ## Run the site locally
 
 ![The dev server reads texts from a local S3 container and photos from an nginx container. Both containers read your content folder.](docs/architecture/local.svg)
 
-The local site works without AWS. Two Docker containers replace the buckets. They read your content folder directly, and never write to it.
+The local site works without AWS. The site itself runs in the Vite dev server, not in Docker. Two containers from `compose.local.yaml` replace the AWS parts:
+
+| Container | Replaces | Software | Address |
+|---|---|---|---|
+| `config-bucket` | The config bucket | [VersityGW](https://github.com/versity/versitygw), a small S3 server | `127.0.0.1:9000` |
+| `resources` | CloudFront and the data bucket, for `/resources/` | nginx | `127.0.0.1:9001` |
+
+Both containers read your content folder directly, and never write to it. They only accept connections from your own computer.
 
 You need Node 26 (`nvm use`), Docker, and a content folder:
 
@@ -50,7 +57,7 @@ You need Node 26 (`nvm use`), Docker, and a content folder:
    npm install
    ```
 
-2. Start the containers and the dev server, and open <http://localhost:5173>:
+2. Start Docker. Then start the containers and the dev server with one command, and open <http://localhost:5173>:
 
    ```bash
    npm run dev
@@ -64,9 +71,34 @@ Edit a Markdown file and reload the page to see the result. Nothing goes to AWS 
 | `npm run dev:aws` | Runs the site with the texts in the real config bucket and the photos of the live site. Run `aws login` first |
 | `npm test` | Tests the home page, a detail page and the 404 page, in Chrome |
 | `npm run build` and `npm run preview` | Builds the site and runs the production version, with the local containers |
-| `npm run local:down` | Stops the containers |
+| `npm run local:up` | Starts only the containers. `npm run dev` and `npm run preview` do this for you |
+| `npm run local:down` | Stops the containers. They keep running after you stop the dev server |
 
-The settings are in `local.env` and `compose.local.yaml`. Set `PORTFOLIO_CONTENT` to use another folder than `~/app/portfolio`.
+The settings are in `local.env` and `compose.local.yaml`. The credentials in `local.env` only work for the local container. Set `PORTFOLIO_CONTENT` to use another folder than `~/app/portfolio`.
+
+### Start on a new computer
+
+The code is in git, the content is not. You get the content from S3.
+
+1. Install Git, Node 26, Docker and the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+2. Clone this repository, and run `npm install` in it.
+3. Sign in to AWS, with a user that can read the stack and both buckets:
+
+   ```bash
+   aws login
+   ```
+
+4. Download the content to `~/app/portfolio`:
+
+   ```bash
+   npm run download:content
+   ```
+
+5. Start the site with `npm run dev`. From here on, you no longer need AWS.
+
+The download script shows the files and asks before it downloads. It overwrites local files that differ from S3, and never deletes local files.
+
+Wait until the download is complete before you run `npm run upload:content`. An upload deletes files from S3 that you do not have locally.
 
 ## How the site runs on AWS
 
@@ -145,7 +177,8 @@ The script shows the changes and asks before it uploads. It also **deletes** fil
 | `build-lambda.sh` | Builds the site into `lambda/` |
 | `deploy-code.sh` | Builds and deploys the code, and clears the cache |
 | `upload-content.sh` | Uploads the content, and clears the cache |
-| `clear-cache.sh` | Clears the CloudFront cache. The two scripts above use it |
+| `download-content.sh` | Downloads the content from S3 |
+| `clear-cache.sh` | Clears the CloudFront cache. `deploy-code.sh` and `upload-content.sh` use it |
 
 ## Markdown extensions
 Markdown offers a nice set of basic options. Still, I needed to express more types of elements. These are the extensions that I've built in the parser:
@@ -176,6 +209,10 @@ This has been implemented as a custom web component. Since you can use HTML in M
 Instead of using Marked's code rendering, I've replaced this with a renderer of Prism.
 
 Always define the language after the backticks. Java, JSON, YAML, HTTP and the languages in Prism's core are loaded. For any other language, the parser assumes an HTML-like language.
+
+## Files of the old server
+
+`Dockerfile` and `docker-compose.yml` ran the site on the previous server. The local site and AWS do not use them.
 
 ## Update the diagrams
 
