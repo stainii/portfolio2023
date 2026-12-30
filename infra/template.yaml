@@ -1,14 +1,17 @@
 AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
 Description: Portfolio
 
 Resources:
   PortfolioDataBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
   
   PortfolioConfigBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
   
   PortfolioFunctionRole:
     Type: AWS::IAM::Role
@@ -32,30 +35,24 @@ Resources:
                 Resource: !Sub "${PortfolioConfigBucket.Arn}/*"
 
   PortfolioFunction:
-    Type: AWS::Lambda::Function
+    Type: AWS::Serverless::Function
     Properties:
       Runtime: nodejs26.x
-      Handler: index.handler
+      Architectures:
+        - arm64
+      Handler: run.sh
       Role: !GetAtt PortfolioFunctionRole.Arn
       Timeout: 10
       MemorySize: 256
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:753240598075:layer:LambdaAdapterLayerArm64:30
       Environment:
         Variables:
           CONFIG_BUCKET_NAME: !Ref PortfolioConfigBucket
-      Code:
-        ZipFile: |
-          const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
-
-          const client = new S3Client({});
-
-          exports.handler = async () => {
-            const response = await client.send(new GetObjectCommand({
-              Bucket: process.env.CONFIG_BUCKET_NAME,
-              Key: 'index.yaml'
-            }));
-            const text = await response.Body.transformToString();
-            return { length: text.length };
-          };
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/bootstrap
+          AWS_LWA_READINESS_CHECK_PROTOCOL: tcp
+          PORT: "8080"
+      CodeUri: ../lambda
 
 Outputs:
   PortfolioDataBucketName:
