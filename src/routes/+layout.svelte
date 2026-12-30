@@ -1,7 +1,5 @@
 <script>
 	import '../app.css';
-	import '../../node_modules/prismjs/themes/prism.min.css';
-	import '../../node_modules/prismjs/themes/prism-okaidia.min.css';
 	import { fade } from 'svelte/transition';
 	import { initializeCarouselWebComponent } from '../utils/Carousel.js';
 	import { browser } from '$app/env';

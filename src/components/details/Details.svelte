@@ -19,8 +19,7 @@
 		<h1>{metadata?.title}</h1>
 		<RolesPeriodAndCompanySummary roles={metadata?.roles}
 																	period={metadata?.period}
-																	company={metadata?.company}
-																	publicationDate={metadata?.publicationDate} />
+																	company={metadata?.company} />
 		<div class='two-cells content'>
 			<div class='description'>
 				{@html parsedDescription}

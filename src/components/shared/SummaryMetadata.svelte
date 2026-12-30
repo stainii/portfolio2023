@@ -1,5 +1,5 @@
 <script>
-	let { roles, period, company, publicationDate } = $props();
+	let { roles, period, company } = $props();
 
 	function formatRolesAndRoles(roles, period) {
 		let elementsToInclude = [];
@@ -24,7 +24,4 @@
 <strong>
 	{#if roles || period}<span class='roles'>{formatRolesAndRoles(roles, period)}</span>{/if}
 	{#if company}<span> at {company}</span>{/if}
-	{#if publicationDate}
-		{publicationDate}
-	{/if}
 </strong>

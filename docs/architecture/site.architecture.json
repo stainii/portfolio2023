@@ -77,7 +77,7 @@
       "type": "backend",
       "icon": "edit",
       "label": "Markdown parser",
-      "sublabel": "Marked and Prism",
+      "sublabel": "Marked",
       "row": 2,
       "col": 2
     },

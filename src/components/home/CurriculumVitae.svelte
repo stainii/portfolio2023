@@ -50,12 +50,6 @@
 				margin-left: 10%;
     }
 
-    :global(h2 + p code) {
-        color: var(--darkgreen);
-        font-family: 'Poppins', sans-serif;
-        font-size: 1rem;
-    }
-
     @media (max-width: 800px) {
         .cv-container {
             grid-template-columns: minmax(0, 1fr);
