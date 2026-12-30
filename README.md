@@ -151,6 +151,22 @@ This reads `~/app/portfolio/markdown` and `~/app/portfolio/resources`. Set `PORT
 
 The script shows the changes and asks before it uploads. It also **deletes** files from S3 that no longer exist locally.
 
+### Undo a wrong upload
+
+Both buckets keep replaced and deleted files for 30 days (S3 Versioning). List the versions of a file, with its path in the bucket as prefix:
+
+```bash
+aws s3api list-object-versions --bucket <bucket> --prefix <path>
+```
+
+Download the version that you need to its place in `~/app/portfolio`:
+
+```bash
+aws s3api get-object --bucket <bucket> --key <path> --version-id <version-id> <local file>
+```
+
+Then run `npm run upload:content`. If you only restore the file in S3, the next upload deletes or replaces it again.
+
 ### First time, in a new AWS account
 
 1. Create the certificate, in `us-east-1`:
