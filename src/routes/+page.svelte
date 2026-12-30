@@ -3,6 +3,7 @@
 	import CurriculumVitae from '../components/home/CurriculumVitae.svelte';
 	import { browser } from '$app/env';
 	import Footer from '../components/shared/Footer.svelte';
+	import PageHead from '../components/shared/PageHead.svelte';
 
 	let { data } = $props();
 	const { contents } = $derived(data);
@@ -51,6 +52,8 @@
 
 </style>
 
+<PageHead title='Stijn Hooft – Software engineer, Java & web'
+					description='Portfolio of Stijn Hooft, software engineer, specialized in Java and web technologies.' />
 <div class={{ 'not-loaded-yet': !loaded }}>
 	<Intro loaded={loaded} />
 </div>
