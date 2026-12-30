@@ -2,7 +2,6 @@
 	import TableOfContents from './../shared/TableOfContents.svelte';
 	import JustMarkdown from './JustMarkdown.svelte';
 	import Projects from './Projects.svelte';
-	import Blog from './Blog.svelte';
 	import Labs from './Labs.svelte';
 	import Studies from './Studies.svelte';
 
@@ -15,8 +14,6 @@
 				return { component: JustMarkdown, props: { markdown: item.items[0].markdown } };
 			case 'projects':
 				return { component: Projects, props: { projects: item.items } };
-			case 'blog':
-				return { component: Blog, props: { blogposts: item.items } };
 			case 'labs':
 				return { component: Labs, props: { labs: item.items } };
 			case 'studies-and-trainings':

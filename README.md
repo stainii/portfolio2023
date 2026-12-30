@@ -24,7 +24,7 @@ An unknown slug gives a 404.
 
 | Folder | Contents |
 |---|---|
-| `src/routes` | The pages: home, `/blog`, `/labs` and `/projects` |
+| `src/routes` | The pages: home, `/labs` and `/projects` |
 | `src/components` | The Svelte components of the home page and the detail pages |
 | `src/utils` | `ContentService`, the Markdown parser and the carousel |
 | `infra` | The AWS templates, and the scripts for code and content |
