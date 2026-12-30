@@ -221,10 +221,6 @@ This has been implemented as a custom web component. Since you can use HTML in M
 </app-carousel>
 ```
 
-## Files of the old server
-
-`Dockerfile` and `docker-compose.yml` ran the site on the previous server. The local site and AWS do not use them.
-
 ## Update the diagrams
 
 The diagrams are made with the [archify](https://github.com/tt-a1i/archify) skill. Edit the `.architecture.json` file in `docs/architecture`, and ask Claude Code to export the SVG again.
