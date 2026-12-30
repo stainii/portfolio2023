@@ -22,3 +22,26 @@ test('an unknown page gives a 404', async ({ page }) => {
 	const response = await page.goto('/blog/does-not-exist');
 	expect(response?.status()).toBe(404);
 });
+
+test('the home page links to a lab', async ({ page }) => {
+	await page.goto('/');
+	await page.locator('a[href="/labs/birthlist"]').click();
+	await expect(page).toHaveURL(/\/labs\/birthlist$/);
+});
+
+test('the blogposts of a series stand together in reading order', async ({ page }) => {
+	await page.goto('/');
+	const parts = page.locator('ol a[href*="/blog/make-sense-of-your-logs"]');
+	await expect(parts).toHaveCount(5);
+	await expect(parts.first()).toHaveText('Tips to improve your logs');
+	await expect(parts.last()).toHaveText('Be a data wizard with Kibana');
+});
+
+test('the breadcrumb of a lab leads back to the labs', async ({ page }) => {
+	await page.goto('/labs/birthlist');
+	await page.locator('.breadcrumbs').getByRole('link', { name: 'labs' }).click();
+	await expect(page.locator('.container')).toHaveCount(1);
+	await expect
+		.poll(async () => Math.abs((await page.locator('#labs').boundingBox())?.y ?? Infinity))
+		.toBeLessThan(150);
+});

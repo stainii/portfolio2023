@@ -9,6 +9,7 @@
     --pink: #E01F6C;
     --darkgray: #2e2e2e;
     --darkgreen: #222F0F;
+    --green-text: #5d6f42; /* --green is too light to read as text */
     --window-padding-left-right: 5%;
 }
 
