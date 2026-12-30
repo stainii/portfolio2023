@@ -1297,7 +1297,7 @@ opened. The complete license is preserved in
           <text x="800" y="251.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="154">Finds a page by slug</text>
         </g>
 
-        <g id="node-markdown" data-node-id="markdown" data-node-label="Markdown parser" tabindex="0" role="button" aria-label="Focus Markdown parser, Marked and Prism, SvelteKit app" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Marked and Prism" data-node-context="SvelteKit app" data-node-card=""><title>Markdown parser · Marked and Prism · SvelteKit app</title>
+        <g id="node-markdown" data-node-id="markdown" data-node-label="Markdown parser" tabindex="0" role="button" aria-label="Focus Markdown parser, Marked, SvelteKit app" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Marked" data-node-context="SvelteKit app" data-node-card=""><title>Markdown parser · Marked · SvelteKit app</title>
           
           <rect x="740" y="344" width="226" height="70" rx="10" class="c-mask"/>
           <rect x="740" y="344" width="226" height="70" rx="10" class="c-backend" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
@@ -1305,7 +1305,7 @@ opened. The complete license is preserved in
             <path d="m2 14 1-4 7.9-7.9a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L6 13Zm7.3-10.3 3 3M9 14h5"/>
           </g>
           <text data-node-label="" x="800" y="374.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="154">Markdown parser</text>
-          <text x="800" y="391.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="154">Marked and Prism</text>
+          <text x="800" y="391.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="154">Marked</text>
         </g>
 
         <g id="node-config" data-node-id="config" data-node-label="Config bucket" tabindex="0" role="button" aria-label="Focus Config bucket, index.yaml and Markdown, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="index.yaml and Markdown" data-node-context="Architecture component" data-node-card=""><title>Config bucket · index.yaml and Markdown · Architecture component</title>
