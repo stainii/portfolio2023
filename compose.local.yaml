@@ -1,0 +1,25 @@
+# The local version of the two S3 buckets, for "npm run dev".
+# Both read the content folder directly: an edited file is visible at once. Nothing is written.
+name: portfolio-local
+
+services:
+  # Stands in for the config bucket. Each folder under /data is a bucket.
+  config-bucket:
+    image: versity/versitygw:v1.12.0
+    command: --port :9000 --region eu-west-1 --readonly posix --nometa /data
+    environment:
+      # only for this local container, the same values are in local.env
+      ROOT_ACCESS_KEY: local
+      ROOT_SECRET_KEY: local-secret
+    ports:
+      - 127.0.0.1:9000:9000
+    volumes:
+      - ${PORTFOLIO_CONTENT:-~/app/portfolio}/markdown:/data/portfolio-config:ro
+
+  # Stands in for CloudFront and the data bucket: serves /resources/
+  resources:
+    image: nginx:1.31-alpine
+    ports:
+      - 127.0.0.1:9001:80
+    volumes:
+      - ${PORTFOLIO_CONTENT:-~/app/portfolio}/resources:/usr/share/nginx/html/resources:ro

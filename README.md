@@ -32,9 +32,17 @@ An unknown slug gives a 404.
 
 ## Run the site locally
 
-![The dev server reads the content from the config bucket with the credentials of aws login, and serves photos and videos from static/resources.](docs/architecture/local.svg)
+![The dev server reads texts from a local S3 container and photos from an nginx container. Both containers read your content folder.](docs/architecture/local.svg)
 
-You need Node 26, the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), and an AWS user that can read the config bucket.
+The local site works without AWS. Two Docker containers replace the buckets. They read your content folder directly, and never write to it.
+
+You need Node 26 (`nvm use`), Docker, and a content folder:
+
+```text
+~/app/portfolio/
+├── markdown/     index.yaml and the Markdown files
+└── resources/    photos, videos and downloads
+```
 
 1. Install the dependencies:
 
@@ -42,29 +50,23 @@ You need Node 26, the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide
    npm install
    ```
 
-2. Copy the photos and videos into the project. Git ignores this folder.
-
-   ```bash
-   rsync -a ~/app/portfolio/resources static/
-   ```
-
-3. Sign in to AWS:
-
-   ```bash
-   aws login
-   ```
-
-4. Start the dev server and open <http://localhost:5173>:
+2. Start the containers and the dev server, and open <http://localhost:5173>:
 
    ```bash
    npm run dev
    ```
 
-Good to know:
+Edit a Markdown file and reload the page to see the result. Nothing goes to AWS until you run `npm run upload:content`.
 
-- The local site reads its texts from the real config bucket. A local change to a Markdown file is only visible after you upload it.
-- The AWS session expires. Every page then gives a 500 error. Run `aws login` again.
-- `npm run build` deletes `static/resources`. Repeat step 2 afterwards.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the site with the local containers |
+| `npm run dev:aws` | Runs the site with the texts in the real config bucket and the photos of the live site. Run `aws login` first |
+| `npm test` | Tests the home page, a detail page and the 404 page, in Chrome |
+| `npm run build` and `npm run preview` | Builds the site and runs the production version, with the local containers |
+| `npm run local:down` | Stops the containers |
+
+The settings are in `local.env` and `compose.local.yaml`. Set `PORTFOLIO_CONTENT` to use another folder than `~/app/portfolio`.
 
 ## How the site runs on AWS
 
@@ -129,7 +131,7 @@ The script shows the changes and asks before it uploads. It also **deletes** fil
 
 2. Put the ARN of the certificate in `infra/samconfig.toml`.
 3. Deploy the code with `npm run deploy:code`.
-4. Put the name of the new config bucket in the `dev` and `preview` scripts in `package.json`.
+4. Put the name of the new config bucket in the `dev:aws` script in `package.json`.
 5. Upload the content with `npm run upload:content`.
 6. Point the DNS record `portfolio` to the CloudFront address. This is the output `PortfolioAddress` of the stack.
 
