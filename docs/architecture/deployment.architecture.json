@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How the site is deployed to AWS",
+    "locale": "en",
+    "output": "deployment.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Your computer"
+        },
+        "cloud": {
+          "label": "Deployment"
+        },
+        "database": {
+          "label": "Storage"
+        },
+        "backend": {
+          "label": "Live site"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "code",
+      "type": "external",
+      "icon": "terminal",
+      "label": "Site code",
+      "sublabel": "npm run build:lambda",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "sam",
+      "type": "cloud",
+      "icon": "upload",
+      "label": "sam deploy",
+      "sublabel": "Asks before it changes",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "zip",
+      "type": "database",
+      "icon": "bucket",
+      "label": "SAM bucket",
+      "sublabel": "Zipped code",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "cfn",
+      "type": "cloud",
+      "icon": "sync",
+      "label": "CloudFormation",
+      "sublabel": "PortfolioStack",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "site",
+      "type": "backend",
+      "icon": "server",
+      "label": "AWS resources",
+      "sublabel": "Lambda, CDN and buckets",
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "content",
+      "type": "external",
+      "icon": "doc",
+      "label": "Site content",
+      "sublabel": "Markdown, photos, videos",
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "upload",
+      "type": "cloud",
+      "icon": "edit",
+      "label": "npm run upload:content",
+      "sublabel": "Asks before it uploads",
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "buckets",
+      "type": "database",
+      "icon": "download",
+      "label": "Content buckets",
+      "sublabel": "Config and data",
+      "row": 2,
+      "col": 2
+    },
+    {
+      "id": "cdn",
+      "type": "backend",
+      "icon": "cache",
+      "label": "CloudFront cache",
+      "sublabel": "Pages and resources",
+      "row": 3,
+      "col": 1
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "id": "code-sam",
+      "from": "code",
+      "to": "sam",
+      "label": "lambda/ folder",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sam-zip",
+      "from": "sam",
+      "to": "zip",
+      "label": "Upload zip",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sam-cfn",
+      "from": "sam",
+      "to": "cfn",
+      "label": "Change set",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cfn-site",
+      "from": "cfn",
+      "to": "site",
+      "label": "Create or update",
+      "variant": "emphasis"
+    },
+    {
+      "id": "content-upload",
+      "from": "content",
+      "to": "upload",
+      "label": "Local files",
+      "variant": "emphasis"
+    },
+    {
+      "id": "upload-buckets",
+      "from": "upload",
+      "to": "buckets",
+      "label": "Sync changes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "upload-cdn",
+      "from": "upload",
+      "to": "cdn",
+      "label": "Clear cache"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "After new code",
+      "items": [
+        "Clear the CloudFront cache too, with npm run upload:content. Otherwise visitors can see old pages for up to a day."
+      ]
+    }
+  ]
+}

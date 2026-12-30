@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How the site runs locally",
+    "locale": "en",
+    "output": "local.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "security": {
+          "label": "Sign-in"
+        },
+        "backend": {
+          "label": "Dev server"
+        },
+        "external": {
+          "label": "You"
+        },
+        "database": {
+          "label": "Content"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "login",
+      "type": "security",
+      "icon": "key",
+      "label": "aws login",
+      "sublabel": "Temporary credentials",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "dev",
+      "type": "backend",
+      "icon": "terminal",
+      "label": "npm run dev",
+      "sublabel": "Vite and SvelteKit",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "config",
+      "type": "database",
+      "icon": "bucket",
+      "label": "Config bucket",
+      "sublabel": "index.yaml and Markdown",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "browser",
+      "type": "external",
+      "icon": "globe",
+      "label": "Browser",
+      "sublabel": "localhost:5173",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "static",
+      "type": "database",
+      "icon": "download",
+      "label": "static/resources",
+      "sublabel": "Local photos and videos",
+      "row": 1,
+      "col": 2
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS",
+      "wraps": [
+        "config"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "login-dev",
+      "from": "login",
+      "to": "dev",
+      "label": "AWS credentials",
+      "variant": "security"
+    },
+    {
+      "id": "dev-config",
+      "from": "dev",
+      "to": "config",
+      "label": "Read content",
+      "variant": "emphasis"
+    },
+    {
+      "id": "browser-dev",
+      "from": "browser",
+      "to": "dev",
+      "label": "Open page",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dev-static",
+      "from": "dev",
+      "to": "static",
+      "label": "Serve /resources"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Session expired?",
+      "items": [
+        "Every page then gives a 500 error. Run aws login again."
+      ]
+    }
+  ]
+}

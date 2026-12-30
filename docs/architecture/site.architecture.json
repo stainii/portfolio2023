@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How the site works",
+    "locale": "en",
+    "output": "site.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Visitor"
+        },
+        "backend": {
+          "label": "Server code"
+        },
+        "frontend": {
+          "label": "Pages"
+        },
+        "database": {
+          "label": "Content"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "visitor",
+      "type": "external",
+      "icon": "globe",
+      "label": "Visitor",
+      "sublabel": "Web browser",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "error",
+      "type": "frontend",
+      "icon": "failure",
+      "label": "Error page",
+      "sublabel": "404 Not found",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "routes",
+      "type": "backend",
+      "icon": "server",
+      "label": "Page routes",
+      "sublabel": "+page.server.js",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "components",
+      "type": "frontend",
+      "icon": "frontend",
+      "label": "Svelte components",
+      "sublabel": "Home and detail pages",
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "content",
+      "type": "backend",
+      "icon": "search",
+      "label": "ContentService",
+      "sublabel": "Finds a page by slug",
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "markdown",
+      "type": "backend",
+      "icon": "edit",
+      "label": "Markdown parser",
+      "sublabel": "Marked and Prism",
+      "row": 2,
+      "col": 2
+    },
+    {
+      "id": "config",
+      "type": "database",
+      "icon": "bucket",
+      "label": "Config bucket",
+      "sublabel": "index.yaml and Markdown",
+      "row": 1,
+      "col": 3
+    },
+    {
+      "id": "resources",
+      "type": "database",
+      "icon": "download",
+      "label": "Resources",
+      "sublabel": "Photos and videos",
+      "row": 3,
+      "col": 1
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "SvelteKit app",
+      "wraps": [
+        "error",
+        "routes",
+        "components",
+        "content",
+        "markdown"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "visitor-routes",
+      "from": "visitor",
+      "to": "routes",
+      "label": "Open page",
+      "variant": "emphasis"
+    },
+    {
+      "id": "routes-content",
+      "from": "routes",
+      "to": "content",
+      "label": "Find slug",
+      "variant": "emphasis"
+    },
+    {
+      "id": "content-config",
+      "from": "content",
+      "to": "config",
+      "label": "Read files",
+      "variant": "emphasis"
+    },
+    {
+      "id": "routes-error",
+      "from": "routes",
+      "to": "error",
+      "label": "Unknown slug",
+      "variant": "security"
+    },
+    {
+      "id": "routes-components",
+      "from": "routes",
+      "to": "components",
+      "label": "Page data",
+      "variant": "emphasis"
+    },
+    {
+      "id": "components-markdown",
+      "from": "components",
+      "to": "markdown",
+      "label": "Parse text"
+    },
+    {
+      "id": "components-visitor",
+      "from": "components",
+      "to": "visitor",
+      "label": "HTML",
+      "variant": "emphasis"
+    },
+    {
+      "id": "visitor-resources",
+      "from": "visitor",
+      "to": "resources",
+      "label": "/resources/*"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Content without a database",
+      "items": [
+        "index.yaml lists every page. A detail page also reads one Markdown file."
+      ]
+    }
+  ]
+}

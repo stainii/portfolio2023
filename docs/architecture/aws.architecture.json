@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How the site runs on AWS",
+    "locale": "en",
+    "output": "aws.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Outside AWS"
+        },
+        "security": {
+          "label": "Certificate"
+        },
+        "cloud": {
+          "label": "CDN"
+        },
+        "backend": {
+          "label": "Compute"
+        },
+        "database": {
+          "label": "Private buckets"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "dns",
+      "type": "external",
+      "icon": "globe",
+      "label": "Cloudflare DNS",
+      "sublabel": "portfolio.stijnhooft.be",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "visitor",
+      "type": "external",
+      "icon": "person",
+      "label": "Visitor",
+      "sublabel": "Web browser",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "cert",
+      "type": "security",
+      "icon": "lock",
+      "label": "ACM certificate",
+      "sublabel": "us-east-1",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "cdn",
+      "type": "cloud",
+      "icon": "cache",
+      "label": "CloudFront",
+      "sublabel": "Keeps pages for one day",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "lambda",
+      "type": "backend",
+      "icon": "server",
+      "label": "Lambda",
+      "sublabel": "SvelteKit, Web Adapter",
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "config",
+      "type": "database",
+      "icon": "doc",
+      "label": "Config bucket",
+      "sublabel": "index.yaml and Markdown",
+      "row": 1,
+      "col": 3
+    },
+    {
+      "id": "data",
+      "type": "database",
+      "icon": "bucket",
+      "label": "Data bucket",
+      "sublabel": "Photos and videos",
+      "row": 2,
+      "col": 2
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "eu-west-1",
+      "wraps": [
+        "lambda",
+        "config",
+        "data"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "visitor-dns",
+      "from": "visitor",
+      "to": "dns",
+      "label": "Look up"
+    },
+    {
+      "id": "visitor-cdn",
+      "from": "visitor",
+      "to": "cdn",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cert-cdn",
+      "from": "cert",
+      "to": "cdn",
+      "label": "HTTPS certificate"
+    },
+    {
+      "id": "cdn-lambda",
+      "from": "cdn",
+      "to": "lambda",
+      "label": "Signed, on miss",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cdn-data",
+      "from": "cdn",
+      "to": "data",
+      "label": "/resources/*, signed"
+    },
+    {
+      "id": "lambda-config",
+      "from": "lambda",
+      "to": "config",
+      "label": "s3:GetObject",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "No way around CloudFront",
+      "items": [
+        "The function URL and the data bucket only accept requests signed for this distribution. Other requests get a 403."
+      ]
+    }
+  ]
+}
