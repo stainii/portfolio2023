@@ -11,6 +11,23 @@ test('the home page links to a project', async ({ page }) => {
 	);
 });
 
+test('every page has its own title and description', async ({ page }) => {
+	const description = page.locator('meta[name="description"]');
+
+	await page.goto('/');
+	await expect(page).toHaveTitle('Stijn Hooft – Software engineer, Java & web');
+	await expect(description).toHaveAttribute('content', /^Portfolio of Stijn Hooft/);
+
+	// the title must also change without a full page load
+	await page.locator('a[href="/projects/unionvms"]').click();
+	await expect(page).toHaveTitle('UnionVMS – Stijn Hooft');
+	await expect(description).toHaveCount(1);
+	await expect(description).toHaveAttribute('content', /^The European fishery business/);
+
+	await page.goto('/labs/does-not-exist');
+	await expect(page).toHaveTitle('404: Not found – Stijn Hooft');
+});
+
 test('a detail page shows its photos', async ({ page }) => {
 	await page.goto('/projects/vdab');
 	const photo = page.locator('.images img').first();

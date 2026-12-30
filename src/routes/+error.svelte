@@ -1,7 +1,9 @@
 <script>
 	import { page } from '$app/state';
+	import PageHead from '../components/shared/PageHead.svelte';
 </script>
 
+<PageHead title={`${page.status}: ${page.error.message} – Stijn Hooft`} />
 <div class="fakeScreen">
 	<p class="line1">{page.status}: {page.error.message}<span class="cursor1">_</span></p>
 	<p class="line2">Something went wrong.<span class="cursor2">_</span></p>
