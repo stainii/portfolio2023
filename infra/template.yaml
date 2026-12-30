@@ -52,6 +52,8 @@ Resources:
           AWS_LAMBDA_EXEC_WRAPPER: /opt/bootstrap
           AWS_LWA_READINESS_CHECK_PROTOCOL: tcp
           PORT: "8080"
+      FunctionUrlConfig:
+        AuthType: AWS_IAM
       CodeUri: ../lambda
 
 Outputs:
@@ -61,3 +63,6 @@ Outputs:
   PortfolioConfigBucketName:
     Description: Name of the portfolio config bucket
     Value: !Ref PortfolioConfigBucket
+  PortfolioFunctionUrl:
+    Description: URL of the Lambda, only for signed requests
+    Value: !GetAtt PortfolioFunctionUrl.FunctionUrl
