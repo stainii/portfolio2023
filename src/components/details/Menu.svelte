@@ -1,7 +1,5 @@
 <script>
-	export let type;
-	export let urlToType;
-	export let title;
+	let { type, urlToType, title } = $props();
 </script>
 <nav>
 	<a class='home' href='/'>Stijn Hooft</a>

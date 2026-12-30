@@ -1,5 +1,5 @@
 <script>
-	export let technologies;
+	let { technologies } = $props();
 
 	const iconsForTechnologies = {
 		'docker': 'docker.svg',
@@ -43,7 +43,7 @@
 	}
 
 	function sortedTechnologies(technologies) {
-		return technologies.sort((techA, techB) => {
+		return [...technologies].sort((techA, techB) => {
 			let hasTechAImage = hasTechnologyIcon(techA);
 			let hasTechBImage = hasTechnologyIcon(techB);
 			if (hasTechAImage && hasTechBImage) {

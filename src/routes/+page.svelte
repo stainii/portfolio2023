@@ -4,9 +4,9 @@
 	import { browser } from '$app/env';
 	import Footer from '../components/shared/Footer.svelte';
 
-	export let data;
-	let { contents } = data;
-	let loaded = false;
+	let { data } = $props();
+	const { contents } = $derived(data);
+	let loaded = $state(false);
 
 	if (browser) {
 		initPageWhenLoaded();
@@ -51,11 +51,10 @@
 
 </style>
 
-<div class:not-loaded-yet={!loaded}>
+<div class={{ 'not-loaded-yet': !loaded }}>
 	<Intro loaded={loaded} />
 </div>
-<div class:fade-in-after-intro={loaded}
-		 class:not-loaded-yet={!loaded}>
+<div class={{ 'fade-in-after-intro': loaded, 'not-loaded-yet': !loaded }}>
 	<CurriculumVitae contents={contents} />
 	<Footer />
 </div>

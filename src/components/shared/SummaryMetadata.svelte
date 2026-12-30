@@ -1,8 +1,5 @@
 <script>
-	export let roles;
-	export let period;
-	export let company;
-	export let publicationDate;
+	let { roles, period, company, publicationDate } = $props();
 
 	function formatRolesAndRoles(roles, period) {
 		let elementsToInclude = [];

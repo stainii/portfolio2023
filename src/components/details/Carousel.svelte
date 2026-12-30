@@ -2,8 +2,7 @@
 	import { Splide, SplideSlide, SplideTrack } from '@splidejs/svelte-splide';
 	import '@splidejs/svelte-splide/css/sea-green';
 
-	export let images = [];
-	export let alt = '';
+	let { images = [], alt = '' } = $props();
 </script>
 
 <Splide

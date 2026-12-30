@@ -6,7 +6,7 @@
 	import { initializeCarouselWebComponent } from '../utils/Carousel.js';
 	import { browser } from '$app/env';
 
-	export let data;
+	let { data, children } = $props();
 
 	if (browser) {
 		initializeCarouselWebComponent();
@@ -16,7 +16,7 @@
 	<div class='container'
 			 in:fade={{duration: 300, delay: 300 }}
 			 out:fade={{duration: 300 }}>
-		<slot />
+		{@render children()}
 	</div>
 {/key}
 

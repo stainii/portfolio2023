@@ -6,51 +6,27 @@
 	import Labs from './Labs.svelte';
 	import Studies from './Studies.svelte';
 
-	export let contents;
+	let { contents } = $props();
 
 	// transform contents to components
-	const components = [];
-	contents.forEach(item => {
-		if (item.type === 'just-markdown') {
-			components.push({
-				component: JustMarkdown,
-				props: {
-					markdown: item.items[0].markdown
-				}
-			});
-		} else if (item.type === 'projects') {
-			components.push({
-				component: Projects,
-				props: {
-					projects: item.items
-				}
-			});
-		} else if (item.type === 'blog') {
-			components.push({
-				component: Blog,
-				props: {
-					blogposts: item.items
-				}
-			});
-		} else if (item.type === 'labs') {
-			components.push({
-				component: Labs,
-				props: {
-					labs: item.items
-				}
-			});
-		} else if (item.type === 'studies-and-trainings') {
-			components.push({
-				component: Studies,
-				props: {
-					studies: item.items
-				}
-			});
-		} else {
-			console.error('Could not process item', item);
+	const toComponent = (item) => {
+		switch (item.type) {
+			case 'just-markdown':
+				return { component: JustMarkdown, props: { markdown: item.items[0].markdown } };
+			case 'projects':
+				return { component: Projects, props: { projects: item.items } };
+			case 'blog':
+				return { component: Blog, props: { blogposts: item.items } };
+			case 'labs':
+				return { component: Labs, props: { labs: item.items } };
+			case 'studies-and-trainings':
+				return { component: Studies, props: { studies: item.items } };
+			default:
+				console.error('Could not process item', item);
+				return null;
 		}
-	});
-
+	};
+	const components = $derived(contents.map(toComponent).filter((component) => component !== null));
 </script>
 
 <div class='cv-container'>
@@ -58,8 +34,8 @@
 		<TableOfContents contentsNode='.content h1' />
 	</div>
 	<div class='content'>
-		{#each components as component}
-			<svelte:component this={component.component} {...component.props} />
+		{#each components as { component: Component, props }}
+			<Component {...props} />
 		{/each}
 	</div>
 </div>
