@@ -4,7 +4,7 @@
 <nav>
 	<a class='home' href='/'>Stijn Hooft</a>
 	<div class='breadcrumbs'>
-		<a class='type' href={urlToType}>{type}</a> / <a class='slug'>{title}</a>
+		<a class='type' href={urlToType}>{type}</a> / <span class='slug' aria-current='page'>{title}</span>
 	</div>
 </nav>
 
@@ -37,6 +37,8 @@
 
     .slug {
         font-weight: bold;
+        opacity: 0.75; /* the same as a link */
+        padding: 0 2px;
     }
 
     @media (max-width: 1000px) {
