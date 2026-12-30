@@ -43,7 +43,7 @@ Resources:
       Handler: run.sh
       Role: !GetAtt PortfolioFunctionRole.Arn
       Timeout: 10
-      MemorySize: 256
+      MemorySize: 1024
       Layers:
         - !Sub arn:aws:lambda:${AWS::Region}:753240598075:layer:LambdaAdapterLayerArm64:30
       Environment:
