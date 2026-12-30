@@ -6,7 +6,9 @@
 	export let item;
 	export let size = 'large';
 
-	const description = item.description ? portfolioMarked.parse(item.description) : '';
+	// large summaries are wrapped in a link, and a link inside a link is invalid HTML
+	const removeLinks = (html) => size === 'large' ? html.replace(/<\/?a\b[^>]*>/g, '') : html;
+	const description = item.description ? removeLinks(portfolioMarked.parse(item.description)) : '';
 </script>
 
 <div class={'table two-cells ' + size}>

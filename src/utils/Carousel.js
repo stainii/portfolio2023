@@ -51,6 +51,8 @@ export function initializeCarouselWebComponent() {
 
 	}
 
-	customElements.define('app-carousel', CarouselWebComponent);
+	if (!customElements.get('app-carousel')) {
+		customElements.define('app-carousel', CarouselWebComponent);
+	}
 }
 

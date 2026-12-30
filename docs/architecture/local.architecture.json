@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How the site runs locally",
+    "locale": "en",
+    "output": "local.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "You"
+        },
+        "frontend": {
+          "label": "Dev server"
+        },
+        "backend": {
+          "label": "Docker containers"
+        },
+        "database": {
+          "label": "Content"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "icon": "globe",
+      "label": "Browser",
+      "sublabel": "localhost:5173",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "dev",
+      "type": "frontend",
+      "icon": "terminal",
+      "label": "npm run dev",
+      "sublabel": "Vite and SvelteKit",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "s3",
+      "type": "backend",
+      "icon": "bucket",
+      "label": "Local config bucket",
+      "sublabel": "VersityGW, port 9000",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "nginx",
+      "type": "backend",
+      "icon": "server",
+      "label": "Local resources",
+      "sublabel": "nginx, port 9001",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "content",
+      "type": "database",
+      "icon": "doc",
+      "label": "Your content folder",
+      "sublabel": "~/app/portfolio",
+      "row": 1,
+      "col": 2
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "id": "browser-dev",
+      "from": "browser",
+      "to": "dev",
+      "label": "Open page",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dev-s3",
+      "from": "dev",
+      "to": "s3",
+      "label": "S3 GetObject",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dev-nginx",
+      "from": "dev",
+      "to": "nginx",
+      "label": "/resources/*"
+    },
+    {
+      "id": "s3-content",
+      "from": "s3",
+      "to": "content",
+      "label": "Read markdown",
+      "variant": "emphasis"
+    },
+    {
+      "id": "nginx-content",
+      "from": "nginx",
+      "to": "content",
+      "label": "Read files"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "No AWS needed",
+      "items": [
+        "Both containers read your content folder directly, and never write to it. Reload the page to see an edited text."
+      ]
+    }
+  ]
+}

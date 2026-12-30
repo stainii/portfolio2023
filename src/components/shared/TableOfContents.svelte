@@ -1,5 +1,5 @@
 <script>
-	import { afterUpdate } from 'svelte';
+	import { onMount } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
 
 	export let contentsNode;
@@ -64,9 +64,13 @@
 			});
 	};
 
-	afterUpdate(async () => {
+	// images that load later can move the headers, so recalculate on every scroll as well
+	const onScroll = () => {
 		recalculateTableOfContentsNodes();
-	});
+		scrollNodeIntoViewOfTableOfContents();
+	};
+
+	onMount(recalculateTableOfContentsNodes);
 
 	beforeNavigate(() => {
 		componentActive = false;
@@ -74,7 +78,7 @@
 </script>
 
 <svelte:window bind:scrollY bind:innerHeight on:resize={recalculateTableOfContentsNodes}
-							 on:scroll={scrollNodeIntoViewOfTableOfContents} />
+							 on:scroll={onScroll} />
 
 {#if nodes.length > 0}
 	<div class='toc' id={uniqueId}>
@@ -83,22 +87,22 @@
 					 class:focus={shouldFocusMainNode(node)}
 					 class:before-focus={shouldFocusFirstSubNode(node)}
 					 class:main-node-or-its-sub-nodes-in-focus={node === nodeInScrollView}
-					 on:click={scrollPageTo(node.position)}
-					 on:keydown={scrollPageTo(node.position)}>
+					 on:click={() => scrollPageTo(node.position)}
+					 on:keydown={() => scrollPageTo(node.position)}>
 				{node.name}
 			</div>
 			{#if i < nodes.length - 1}
 				<div class='sub node'
 						 class:focus={shouldFocusFirstSubNode(node)}
 						 class:before-focus={shouldFocusSecondSubNode(node)}
-						 on:click={scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.33)}
-						 on:keydown={scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.33)}>
+						 on:click={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.33)}
+						 on:keydown={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.33)}>
 				</div>
 				<div class='sub node'
 						 class:focus={shouldFocusSecondSubNode(node)}
 						 class:before-focus={shouldFocusMainNode(nodes[i+1])}
-						 on:click={scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.66)}
-						 on:keydown={scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.66)}>
+						 on:click={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.66)}
+						 on:keydown={() => scrollPageTo(node.position + (nodes[nodes.indexOf(node) + 1]?.position - node.position) * 0.66)}>
 				</div>
 			{/if}
 		{/each}

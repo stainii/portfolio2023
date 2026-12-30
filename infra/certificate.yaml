@@ -1,0 +1,14 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Certificate for the domain of the portfolio. Deploy this in us-east-1, the only region CloudFront reads certificates from.
+
+Resources:
+  PortfolioCertificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: portfolio.stijnhooft.be
+      ValidationMethod: DNS
+
+Outputs:
+  PortfolioCertificateArn:
+    Description: ARN of the certificate, for the distribution in template.yaml
+    Value: !Ref PortfolioCertificate

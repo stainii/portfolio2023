@@ -1,7 +1,7 @@
 <script>
 	import Intro from '../components/home/Intro.svelte';
 	import CurriculumVitae from '../components/home/CurriculumVitae.svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import Footer from '../components/shared/Footer.svelte';
 
 	export let data;

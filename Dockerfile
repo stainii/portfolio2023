@@ -1,17 +1,15 @@
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /tmp/sveltekit
 COPY package*.json .
 COPY src src
-COPY static statc
-COPY svelte.config.js .
+COPY static static
 COPY vite.config.js .
 
 RUN npm install
 RUN npm run build
 
-FROM node:22-alpine AS run
-ENV PORTFOLIO_MARKDOWN_FOLDER=/app/markdown
+FROM node:26-alpine AS run
 WORKDIR /app
 COPY --from=build /tmp/sveltekit/package.json .
 COPY --from=build /tmp/sveltekit/build build
