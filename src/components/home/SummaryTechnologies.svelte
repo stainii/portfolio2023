@@ -1,5 +1,5 @@
 <script>
-	export let technologies;
+	let { technologies } = $props();
 </script>
 
 {#if technologies && technologies.length > 0}

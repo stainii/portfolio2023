@@ -1,7 +1,7 @@
 <script>
 	import { portfolioMarked } from '../../utils/PortfolioMarked.js';
 
-	export let markdown;
-	const content = portfolioMarked.parse(markdown);
+	let { markdown } = $props();
+	const content = $derived(portfolioMarked.parse(markdown));
 </script>
 {@html content}

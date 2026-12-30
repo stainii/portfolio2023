@@ -3,15 +3,16 @@
 	import SummaryMetadata from '../shared/SummaryMetadata.svelte';
 	import SummaryTechnologies from './SummaryTechnologies.svelte';
 
-	export let item;
-	export let size = 'large';
+	let { item } = $props();
 
-	// large summaries are wrapped in a link, and a link inside a link is invalid HTML
-	const removeLinks = (html) => size === 'large' ? html.replace(/<\/?a\b[^>]*>/g, '') : html;
-	const description = item.description ? removeLinks(portfolioMarked.parse(item.description)) : '';
+	// summaries are wrapped in a link, and a link inside a link is invalid HTML
+	const removeLinks = (html) => html.replace(/<\/?a\b[^>]*>/g, '');
+	const description = $derived(
+		item.description ? removeLinks(portfolioMarked.parse(item.description)) : ''
+	);
 </script>
 
-<div class={'table two-cells ' + size}>
+<div class='table two-cells'>
 	<div class='text cell'>
 		<h2>{item?.title}</h2>
 		<SummaryMetadata roles={item.roles}
@@ -35,12 +36,8 @@
         grid-gap: 5%;
     }
 
-    .large.table {
+    .table {
         margin-bottom: 50px;
-    }
-
-    .small.table {
-        margin-bottom: 20px;
     }
 
     .table.two-cells {
@@ -57,14 +54,9 @@
         object-fit: contain;
     }
 
-    .large .image.cell img {
+    .image.cell img {
         height: 300px;
         max-width: 400px;
-    }
-
-    .small .image.cell img {
-        height: 120px;
-        max-width: 200px;
     }
 
     .text.cell {
@@ -87,11 +79,11 @@
             grid-auto-flow: dense;
         }
 
-        .large.table, .small.table {
+        .table {
             margin-bottom: 10px;
         }
 
-        .large .image.cell img, .small .image.cell img {
+        .image.cell img {
             height: 100px;
             max-width: 200px;
         }
@@ -102,7 +94,7 @@
     }
 
 		@media screen and (max-width: 600px) {
-        .large .image.cell img {
+        .image.cell img {
             max-width: 100%;
         }
 		}

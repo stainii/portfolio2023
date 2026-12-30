@@ -5,12 +5,10 @@
 	import Carousel from './Carousel.svelte';
 	import Technologies from './Technologies.svelte';
 
-
-	export let contents;
-	export let metadata;
-	const parsedDescription = portfolioMarked.parse(metadata?.description);
-	const parsedContents = contents ? portfolioMarked.parse(contents) : null;
-	$: images = metadata.images ? metadata.images : [metadata.thumbnail];
+	let { contents, metadata } = $props();
+	const parsedDescription = $derived(portfolioMarked.parse(metadata?.description));
+	const parsedContents = $derived(contents ? portfolioMarked.parse(contents) : null);
+	const images = $derived(metadata.images ? metadata.images : [metadata.thumbnail]);
 </script>
 
 <div class='details-container'>
@@ -21,8 +19,7 @@
 		<h1>{metadata?.title}</h1>
 		<RolesPeriodAndCompanySummary roles={metadata?.roles}
 																	period={metadata?.period}
-																	company={metadata?.company}
-																	publicationDate={metadata?.publicationDate} />
+																	company={metadata?.company} />
 		<div class='two-cells content'>
 			<div class='description'>
 				{@html parsedDescription}

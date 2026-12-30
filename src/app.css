@@ -9,6 +9,7 @@
     --pink: #E01F6C;
     --darkgray: #2e2e2e;
     --darkgreen: #222F0F;
+    --green-text: #5d6f42; /* --green is too light to read as text */
     --window-padding-left-right: 5%;
 }
 
@@ -156,27 +157,6 @@ strong, em, b, i {
 
 .splide__pagination .splide__pagination__page:hover {
     background: var(--blue);
-}
-
-table {
-    border-collapse: collapse;
-    border-spacing: 0;
-}
-
-table thead {
-    background: var(--green);
-    color: var(--white);
-}
-table td, table th {
-    padding: 20px;
-}
-table tr:nth-child(even) {
-    background: var(--white2);
-}
-
-code {
-    white-space: pre-wrap;
-    word-break: break-word;
 }
 
 @media print {

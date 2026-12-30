@@ -17,14 +17,14 @@ The site is built with SvelteKit. It has no database: all texts are Markdown fil
 1. A visitor opens a page, for example `/projects/vdab`.
 2. The page route asks `ContentService` for the page with slug `vdab`.
 3. `ContentService` reads `index.yaml` from the config bucket. This file lists every page. For a detail page, it also reads the Markdown file of that page.
-4. The Svelte components turn the Markdown into HTML, with Marked and Prism.
+4. The Svelte components turn the Markdown into HTML, with Marked.
 5. The browser loads photos and videos from `/resources/`.
 
 An unknown slug gives a 404.
 
 | Folder | Contents |
 |---|---|
-| `src/routes` | The pages: home, `/blog`, `/labs` and `/projects` |
+| `src/routes` | The pages: home, `/labs` and `/projects` |
 | `src/components` | The Svelte components of the home page and the detail pages |
 | `src/utils` | `ContentService`, the Markdown parser and the carousel |
 | `infra` | The AWS templates, and the scripts for code and content |
@@ -204,11 +204,6 @@ This has been implemented as a custom web component. Since you can use HTML in M
 
 </app-carousel>
 ```
-
-### Code
-Instead of using Marked's code rendering, I've replaced this with a renderer of Prism.
-
-Always define the language after the backticks. Java, JSON, YAML, HTTP and the languages in Prism's core are loaded. For any other language, the parser assumes an HTML-like language.
 
 ## Files of the old server
 

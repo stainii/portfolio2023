@@ -19,6 +19,21 @@ test('a detail page shows its photos', async ({ page }) => {
 });
 
 test('an unknown page gives a 404', async ({ page }) => {
-	const response = await page.goto('/blog/does-not-exist');
+	const response = await page.goto('/labs/does-not-exist');
 	expect(response?.status()).toBe(404);
+});
+
+test('the home page links to a lab', async ({ page }) => {
+	await page.goto('/');
+	await page.locator('a[href="/labs/birthlist"]').click();
+	await expect(page).toHaveURL(/\/labs\/birthlist$/);
+});
+
+test('the breadcrumb of a lab leads back to the labs', async ({ page }) => {
+	await page.goto('/labs/birthlist');
+	await page.locator('.breadcrumbs').getByRole('link', { name: 'labs' }).click();
+	await expect(page.locator('.container')).toHaveCount(1);
+	await expect
+		.poll(async () => Math.abs((await page.locator('#labs').boundingBox())?.y ?? Infinity))
+		.toBeLessThan(150);
 });

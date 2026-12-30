@@ -3,8 +3,8 @@
 	import Menu from '../../../../components/details/Menu.svelte';
 	import Footer from '../../../../components/shared/Footer.svelte';
 
-	export let data;
-	let { metadata, contents } = data;
+	let { data } = $props();
+	const { metadata, contents } = $derived(data);
 </script>
 
 <div class='container'>
