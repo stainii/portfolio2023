@@ -12,16 +12,27 @@
 		initializeCarouselWebComponent();
 	}
 </script>
-{#key data.url}
-	<div class='container'
-			 in:fade={{duration: 300, delay: 300 }}
-			 out:fade={{duration: 300 }}>
-		{@render children()}
-	</div>
-{/key}
+<div class='pages'>
+	{#key data.url}
+		<div class='container'
+				 in:fade={{duration: 300, delay: 300 }}
+				 out:fade={{duration: 300 }}>
+			{@render children()}
+		</div>
+	{/key}
+</div>
 
 <style>
+    /* During the fade there are two pages. They share one cell, so the old page cannot push the new
+       page down. Otherwise a link such as /#labs scrolls too far. */
+    .pages {
+        display: grid;
+        grid-template: 100% / 100%;
+        height: 100%;
+    }
+
     .container {
+        grid-area: 1 / 1;
         height: 100%;
         width: 100%;
     }
