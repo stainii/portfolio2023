@@ -11,3 +11,5 @@ vite.config.ts.timestamp-*
 .idea
 static/resources
 /lambda
+/test-results
+/playwright-report
