@@ -6,6 +6,7 @@
 		"dev": "export CONFIG_BUCKET_NAME=portfoliostack-portfolioconfigbucket-l0y0q5dmacav && export DATA_BUCKET_NAME=portfoliostack-portfoliodatabucket-cjugwrxbwuxz && vite dev --host",
 		"build": "rm -rf static/resources && vite build",
 		"build:lambda": "bash infra/build-lambda.sh",
+		"upload:content": "bash infra/upload-content.sh",
 		"preview": "export CONFIG_BUCKET_NAME=portfoliostack-portfolioconfigbucket-l0y0q5dmacav && export DATA_BUCKET_NAME=portfoliostack-portfoliodatabucket-cjugwrxbwuxz && vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json --watch",
