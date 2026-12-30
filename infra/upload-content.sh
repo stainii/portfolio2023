@@ -19,9 +19,6 @@ output() {
 }
 config_bucket=$(output PortfolioConfigBucketName)
 data_bucket=$(output PortfolioDataBucketName)
-distribution=$(aws cloudformation describe-stack-resource --stack-name "$stack" \
-  --logical-resource-id PortfolioDistribution \
-  --query StackResourceDetail.PhysicalResourceId --output text)
 
 sync_all() {
   aws s3 sync "$content/markdown" "s3://$config_bucket" --delete --exclude "*.DS_Store" "$@"
@@ -38,7 +35,4 @@ else
   sync_all
 fi
 
-read -r -p "Clear the CloudFront cache? [y/N] " answer
-[ "$answer" = y ] || exit 0
-aws cloudfront create-invalidation --distribution-id "$distribution" --paths "/*" \
-  --query "Invalidation.Status" --output text
+"$(dirname "$0")/clear-cache.sh"

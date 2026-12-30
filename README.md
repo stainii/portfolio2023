@@ -83,35 +83,39 @@ CloudFront signs its requests to the Lambda and the data bucket. Both refuse all
 
 ## Deploy to AWS
 
-![New code goes through sam deploy and CloudFormation. New content goes through the upload script, which also clears the CloudFront cache.](docs/architecture/deployment.svg)
+Code and content have separate routes. You can change a text without a deploy, and deploy code without touching the content.
+
+![New code goes through deploy:code and CloudFormation. New content goes through upload:content, straight to the content buckets. Both clear the CloudFront cache.](docs/architecture/deployment.svg)
+
+| | Code | Content (config and data) |
+|---|---|---|
+| **What** | `src` and `infra` | `index.yaml`, Markdown, photos and videos |
+| **Command** | `npm run deploy:code` | `npm run upload:content` |
+| **Goes to** | The Lambda and the other AWS resources | The config bucket and the data bucket |
+| **Through CloudFormation** | Yes | No, straight to S3 |
+| **In git** | Yes | No |
 
 You also need the [SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html). Run `aws login` first.
 
-### New content
+Both commands end with the question to clear the CloudFront cache. Answer `y`. Otherwise visitors can see the old version for up to a day. To only clear the cache, run `bash infra/clear-cache.sh`.
 
-The upload script reads `~/app/portfolio/markdown` and `~/app/portfolio/resources`. Set `PORTFOLIO_CONTENT` to use another folder than `~/app/portfolio`.
+### Update the code
+
+```bash
+npm run deploy:code
+```
+
+This builds the site into `lambda/` and runs `sam deploy`. SAM shows the change set and asks before it changes anything. Check that no bucket has `Replacement: True`.
+
+### Update the content
 
 ```bash
 npm run upload:content
 ```
 
-The script shows the changes and asks before it uploads. It also **deletes** files from S3 that no longer exist locally. Answer `y` to the last question to clear the CloudFront cache. Otherwise visitors can see the old version for up to a day.
+This reads `~/app/portfolio/markdown` and `~/app/portfolio/resources`. Set `PORTFOLIO_CONTENT` to use another folder than `~/app/portfolio`.
 
-### New code or infrastructure
-
-1. Build the site into `lambda/`:
-
-   ```bash
-   npm run build:lambda
-   ```
-
-2. Deploy. SAM shows the change set and asks before it changes anything. Check that no bucket has `Replacement: True`.
-
-   ```bash
-   (cd infra && sam deploy)
-   ```
-
-3. Clear the CloudFront cache with `npm run upload:content`.
+The script shows the changes and asks before it uploads. It also **deletes** files from S3 that no longer exist locally.
 
 ### First time, in a new AWS account
 
@@ -124,9 +128,9 @@ The script shows the changes and asks before it uploads. It also **deletes** fil
    This command waits until you add the validation record to the DNS. You find that record in the ACM console. Keep it: ACM needs it to renew the certificate.
 
 2. Put the ARN of the certificate in `infra/samconfig.toml`.
-3. Build and deploy the code, as described above.
+3. Deploy the code with `npm run deploy:code`.
 4. Put the name of the new config bucket in the `dev` and `preview` scripts in `package.json`.
-5. Upload the content.
+5. Upload the content with `npm run upload:content`.
 6. Point the DNS record `portfolio` to the CloudFront address. This is the output `PortfolioAddress` of the stack.
 
 ### Files in `infra`
@@ -137,7 +141,9 @@ The script shows the changes and asks before it uploads. It also **deletes** fil
 | `certificate.yaml` | The certificate in `us-east-1` |
 | `samconfig.toml` | The stack name, the region and the certificate for `sam deploy` |
 | `build-lambda.sh` | Builds the site into `lambda/` |
-| `upload-content.sh` | Uploads the content and clears the cache |
+| `deploy-code.sh` | Builds and deploys the code, and clears the cache |
+| `upload-content.sh` | Uploads the content, and clears the cache |
+| `clear-cache.sh` | Clears the CloudFront cache. The two scripts above use it |
 
 ## Markdown extensions
 Markdown offers a nice set of basic options. Still, I needed to express more types of elements. These are the extensions that I've built in the parser:
